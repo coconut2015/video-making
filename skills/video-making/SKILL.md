@@ -1,6 +1,6 @@
 ---
 name: video-making
-description: Use when planning, building, reviewing or rendering an explainer or animated video with Remotion, or when turning a script, narration, talking-head clips or a topic into a finished video. Covers the scene plan, research and sources, animation timed to the narration, visual rules, sound mix and frame-by-frame quality checks.
+description: Use when planning, building, reviewing or rendering an explainer or animated video with Remotion, or when turning a script, narration, talking-head clips or a topic into a finished video. Covers the scene plan, research and sources, animation timed to the narration, art direction, generated narration, sound mix, thumbnails and frame-by-frame quality checks.
 ---
 
 # Video making
@@ -11,10 +11,12 @@ For Remotion code, follow the `remotion:*` skills. They are the authority on the
 
 ## References
 
-- `references/visual-rules.md`: composition, focus, camera, transitions, captions, sound. Read it before planning scenes.
+- `references/art-direction.md`: turning an idea into something to see, openings, choosing a look, 3D. Read it before planning scenes.
+- `references/visual-rules.md`: composition, focus, camera, transitions, vertical video, captions, sound. Read it before planning scenes.
 - `references/scenes.md`: which layout fits which kind of sentence, and how to make it belong to this topic. Read it before planning scenes.
 - `references/research.md`: facts, sources, screenshots, photos, logos and rights. Read it before putting any fact or third-party image on screen.
 - `references/timing-and-audio.md`: file formats and commands for the scripts. Read it before building.
+- `references/thumbnails.md`: thumbnails and covers. Read it only when one is wanted.
 
 ## Workflow
 
@@ -30,18 +32,21 @@ Ask in one message, and only for what is not known yet:
 
 ### 2. Write the script
 
-- Open with the question or the surprise, not with an introduction.
+- Open with the question or the surprise, not with an introduction. The first 3.5 seconds show it.
 - One idea per sentence. Write for the ear and read it aloud.
 - Prefer sentences that something can happen to on screen: a thing, a number, a comparison, a change.
 - Every fact goes into `facts.md` with its source.
 
-### 3. Plan the scenes in a table, before any code
+### 3. Choose the look and plan the scenes, before any code
+
+Choose the look from `references/art-direction.md` and write it to `look.md`. Then fill in the table:
 
 | Scene | Sentences | Layout | Background | Prop and what it does | Facts needed |
 |---|---|---|---|---|---|
 
 Check the table:
 
+- For each scene there is a sentence "the viewer sees [object] do [action] in [place], which shows [idea]".
 - A scene covers 2 to 8 sentences. It is not one slide per sentence.
 - Every graphic scene has something that belongs to this topic only: a real photo, a screenshot, a real logo, or a prop made for it.
 - Every prop carries meaning. If the sentence is just as clear without it, choose another one.
@@ -49,7 +54,7 @@ Check the table:
 - Light and dark scenes alternate.
 - With a presenter, the hook, opinions, turning points and the ending stay full screen.
 
-Show the user the table, and wait for agreement before building. Changing a table is cheap. Changing finished scenes is not.
+Show the user the look and the table, and wait for agreement before building. Changing a table is cheap. Changing finished scenes is not.
 
 ### 4. Research
 
@@ -57,11 +62,12 @@ Collect every item in the "Facts needed" column. If the exact quote, comparable 
 
 ### 5. Lock the voice, then build
 
-Final narration comes first, because all timing depends on it. Get word-level timestamps, then use `scripts/cues.py` to turn spoken phrases into frame numbers. Do not type frame numbers by hand.
+Final narration comes first, because all timing depends on it. For a generated voice, `scripts/tts.py` writes the sound and the word timestamps. For a recorded one, get word-level timestamps by transcribing it. Then use `scripts/cues.py` to turn spoken phrases into frame numbers. Do not type frame numbers by hand.
 
 Build each scene so that:
 
 - Elements enter 0.15 to 0.3 seconds before their word is spoken.
+- After the key word lands, the picture holds for about a second.
 - The current item is bright, the rest are dimmed, and the camera goes to the current item.
 - At least one review frame is listed, usually 0.3 seconds before the scene ends.
 
@@ -87,6 +93,8 @@ Check every review frame:
 6. Numbers, units and quotes match `facts.md`. Sources and required credits are on screen.
 7. Cover the props and background. If the frame could now belong to any video, the scene is not finished.
 8. Text is readable at phone size.
+9. No text overlaps other text or the object it describes, and none touches the edge.
+10. With the text hidden, the picture still shows what is going on.
 
 ## Honesty
 

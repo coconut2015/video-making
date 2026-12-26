@@ -22,9 +22,14 @@ Choose a layout from what the sentence says. Then make it belong to the topic.
 | How a result is calculated | Formula or calculator | Fill in one value at a time |
 | How software works | Screen recording or rebuilt interface | Zoom to the control being used |
 | How code works | Code with highlighted lines | Show only the lines being discussed |
+| How big something is | Real proportions side by side | Start with a familiar object; pull back until both fit |
+| What is inside | Cutaway or exploded view | Whole object first, then open it, then close it again |
+| What changed | Wipe between before and after | Both versions stay in exactly the same position |
+| A common mistake | Sentence with a word struck out | Put the right word in its place |
+| Chance, or many small effects | Simulation with 100 or so dots | Fixed random seed; let the pattern appear |
 | A physical process | Animated diagram or cutaway | Show cause before effect |
 
-The last three are usually more useful than charts outside business topics. Do not force data into a story that has none.
+The software, code, size, cutaway and process layouts are usually more useful than charts outside business topics. Do not force data into a story that has none.
 
 ## Make it belong to the topic
 

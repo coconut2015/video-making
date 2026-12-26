@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Compare a rendered video with separately rendered stills named f_<frame>.png.
 
-    python audit.py <video.mp4> <stills_dir> [--threshold 38]
+    python audit.py <video.mp4> <stills_dir> [--threshold 38] [--hold 4]
 
 Finds frames that look right as a still but wrong in the video. Exits with 1 if any frame is flagged,
 and writes <stills_dir>/flagged.jpg with video on the left and still on the right.
+Also lists stretches where the picture is black or does not change, which may be intended.
 Adapted from howoneai/xiaolin-explainer-packaging (MIT); see THIRD_PARTY_NOTICES.md.
 """
 import argparse
+import re
 import subprocess
 import sys
 import tempfile
@@ -29,6 +31,17 @@ def extract(video, frames, folder):
     return sorted(Path(folder).glob("v_*.png"))
 
 
+def still_parts(video, hold):
+    """Return the black stretches, and those of at least `hold` seconds without change, as (kind, start, end text)."""
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-an", "-vf",
+                          f"blackdetect=d=0.5,freezedetect=n=-60dB:d={hold}", "-f", "null", "-"],
+                         stderr=subprocess.PIPE, check=True, encoding="utf-8", errors="replace").stderr
+    parts = [("black", float(a), f"{float(b):.1f} s") for a, b in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", log)]
+    starts, ends = (re.findall(rf"freeze_{x}: ([\d.]+)", log) for x in ("start", "end"))
+    ends = [f"{float(e):.1f} s" for e in ends] + ["the end"] * (len(starts) - len(ends))
+    return parts + [("no change", float(a), b) for a, b in zip(starts, ends)]
+
+
 def block_max(a, b):
     """Largest mean difference (0 to 255) of any block between two images."""
     w, h = a.size
@@ -43,6 +56,7 @@ def main():
     ap.add_argument("video")
     ap.add_argument("stills")
     ap.add_argument("--threshold", type=float, default=38)
+    ap.add_argument("--hold", type=float, default=4, help="report a picture that does not change for this many seconds")
     a = ap.parse_args()
 
     stills = {int(p.stem[2:]): p for p in Path(a.stills).glob("f_*.png") if p.stem[2:].isdigit()}
@@ -64,6 +78,8 @@ def main():
                 flagged.append((score, frame, v, s))
 
     print(f"compared {len(frames)} frames, flagged {len(flagged)}, largest block difference {worst:.1f}")
+    for kind, start, end in still_parts(a.video, a.hold):
+        print(f"  {kind} from {start:.1f} s to {end}: check that this is intended")
     report = Path(a.stills) / "flagged.jpg"
     report.unlink(missing_ok=True)
     if not flagged:

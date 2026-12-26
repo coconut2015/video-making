@@ -16,6 +16,7 @@ sys.path.insert(0, str(SCRIPTS))
 import commons_photo  # noqa: E402
 import cues  # noqa: E402
 import mix_audio  # noqa: E402
+import tts  # noqa: E402
 
 SR = mix_audio.SR
 
@@ -85,6 +86,45 @@ class CuesTest(unittest.TestCase):
             cues.resolve(self.CAPTIONS, {"fps": 30, "cues": [{"id": "a", "phrase": "moon"}] * 2})
 
 
+class TtsTest(unittest.TestCase):
+    @staticmethod
+    def words(*words):
+        return [(w, i * 500, i * 500 + 400) for i, w in enumerate(words)]
+
+    def texts(self, script, *words):
+        return [c["text"] for c in tts.to_captions(script, self.words(*words))]
+
+    def test_punctuation_and_spaces_are_put_back(self):
+        self.assertEqual(self.texts('Why, then,\n is "dark" so dark?', "Why", "then", "is", "dark", "so", "dark"),
+                         ["Why,", " then,", " is", ' "dark"', " so", " dark?"])
+
+    def test_text_without_spaces(self):
+        self.assertEqual(self.texts("今天，月亮很圆。", "今天", "月亮", "很圆"), ["今天，", "月亮", "很圆。"])
+
+    def test_opening_punctuation_is_kept(self):
+        self.assertEqual(self.texts('"Go!"', "Go"), ['"Go!"'])
+
+    def test_a_word_that_is_not_in_the_script_is_an_error(self):
+        with self.assertRaises(ValueError):
+            self.texts("One two", "One", "three")
+
+    def test_captions_work_with_cues(self):
+        captions = tts.to_captions("Look at the moon.", self.words("Look", "at", "the", "moon"))
+        cue = cues.resolve(captions, {"fps": 30, "cues": [{"id": "a", "phrase": "the moon", "lead": 0}]})["a"]
+        self.assertEqual(cue["seconds"], 1.0)
+
+    def test_failure_leaves_no_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, audio, captions = (Path(tmp) / n for n in ("n.txt", "v.wav", "c.json"))
+            script.write_text("Hello", encoding="utf-8")
+            for speech in ({"side_effect": OSError("offline")}, {"return_value": (b"", [])}):
+                with self.subTest(speech), mock.patch.object(tts, "speak", **speech), \
+                        mock.patch.object(sys, "argv", ["tts.py", str(script), str(audio), str(captions)]):
+                    with self.assertRaisesRegex(SystemExit, "error: "):
+                        tts.main()
+                    self.assertFalse(audio.exists() or captions.exists())
+
+
 class LicenseTest(unittest.TestCase):
     def test_free(self):
         for name in ("Public domain", "CC0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 2.0 de", "PD-old"):
@@ -140,6 +180,26 @@ class MixTest(TempDirTest):
         levels = [db(out[i:i + SR // 10]) for i in range(SR, 8 * SR, SR // 10)]
         self.assertGreater(min(levels), -34)
 
+    def test_synthesized_music_fills_its_time_at_a_steady_level(self):
+        for name in mix_audio.BEDS:
+            with self.subTest(name):
+                out = self.mix(duration=12, music=[{"name": name, "start": 1, "end": 11}])
+                self.assertEqual(len(out), 12 * SR)
+                self.assertFalse(np.any(out[:SR]) or np.any(out[11 * SR:]))
+                levels = [db(out[i:i + SR // 2]) for i in range(2 * SR, 10 * SR, SR // 2)]
+                self.assertGreater(min(levels), -36)
+                self.assertLess(max(levels), -20)
+                self.assertLess(np.abs(np.diff(out, axis=0)).max(), 0.02)  # no clicks
+
+    def test_unknown_music_is_an_error(self):
+        with self.assertRaisesRegex(SystemExit, "unknown music"):
+            self.mix(duration=2, music=[{"name": "loud", "start": 0, "end": 2}])
+
+    def test_riser_ends_on_its_cue(self):
+        out = self.mix(duration=3, sfx=[{"name": "riser", "at": 2.0}])
+        self.assertFalse(np.any(out[:SR]) or np.any(out[2 * SR + 10:]))
+        self.assertGreater(np.abs(out[int(1.9 * SR):2 * SR]).max(), 0.1)
+
     def test_effect_lands_on_its_cue(self):
         out = self.mix(duration=3, sfx=[{"name": "pop", "at": 2.0}])
         self.assertFalse(np.any(out[:2 * SR]))
@@ -179,6 +239,18 @@ class VideoTest(TempDirTest):
         r = run("audit.py", self.video, self.stills)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("compared 3 frames, flagged 0", r.stdout)
+        self.assertNotIn("check that this is intended", r.stdout)
+
+    def test_audit_reports_black_and_unchanging_parts(self):
+        ffmpeg("-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=1", "-vf",
+               "tpad=start_duration=1:color=black:stop_mode=clone:stop_duration=3", "-pix_fmt", "yuv420p", "-crf", "12", self.video)
+        for p in self.stills.glob("*.png"):
+            p.unlink()
+        ffmpeg("-i", self.video, "-vf", "select=eq(n\\,45)", "-frames:v", "1", self.stills / "f_00045.png")
+        r = run("audit.py", self.video, self.stills, "--hold", "2")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("black from 0.0 s to 1.0 s", r.stdout)
+        self.assertRegex(r.stdout, r"no change from (1\.9|2\.0) s to (the end|5\.0 s)")
 
     def test_audit_flags_only_the_broken_frame(self):
         path = self.stills / "f_00031.png"

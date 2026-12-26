@@ -6,9 +6,17 @@ the planning and review method, the composition rules, and parts of `scripts/aud
 `scripts/commons_photo.py`, `scripts/mix_audio.py` and `scripts/sheet.py`.
 Its fonts, images, visual themes and branding are not included.
 
-MIT License
+It also adapts ideas and some script code from
+[doorlessai/explainer-video](https://github.com/doorlessai/explainer-video):
+parts of the art direction, vertical video and thumbnail guidance, the generated narration, and some of the
+synthesized effects and music in `scripts/mix_audio.py`.
+Its rendering engine, style templates, images and channel recreations are not included.
+
+Both projects use the MIT License:
 
 Copyright (c) 2026 howoneai
+
+Copyright (c) 2026 Crazy Mei (@CrazyKaomei / github.com/kaomei)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

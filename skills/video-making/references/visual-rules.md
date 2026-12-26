@@ -41,6 +41,19 @@ Default to a hard cut. Animate roughly one change in seven, where the subject re
 | Light flash | 0.55 s | Into or out of real footage |
 | Glitch | 0.3 s | A reversal or "that was wrong" |
 
+## Vertical video
+
+Compose vertical video again. Never crop or letterbox the wide version.
+
+| Size | Keep text and subjects within | Arrangement |
+|---|---|---|
+| 1920x1080 | x 96 to 1824, y 72 to 988 | Side by side, wide timelines and maps |
+| 1080x1920 | x 72 to 1008, y 140 to 1700 | Stacked: headline, subject, detail, captions |
+
+- Turn wide bar charts into horizontal bars, and lay long objects diagonally.
+- The platform's own buttons cover the bottom and the right edge. Put captions above y = 1700.
+- When both sizes are needed, make one composition for each, sharing the data and the cues, and review both.
+
 ## Color and type
 
 - Choose the look from the tone of the story, not from the industry: playful, documentary, investigative, technical, classroom.
@@ -52,11 +65,11 @@ Default to a hard cut. Animate roughly one change in seven, where the subject re
 
 - Bottom center, high contrast, one line where possible: about 19 characters for Chinese, about 42 for English.
 - Break at punctuation or between phrases.
-- Reserve the band from y = 900 to 970. No subject, label or source line goes there.
-- For vertical video, also keep clear of the platform's buttons and text at the bottom and right.
+- In wide video, reserve the band from y = 900 to 970. No subject, label or source line goes there.
 
 ## Sound
 
 - Voice about -20 dBFS RMS. Music 12 to 16 dB below the voice while someone speaks, higher in pauses. Effects at least 20 dB below the voice on average.
 - An effect marks a visible event. Not every movement needs one.
-- Finished file: -16 LUFS, true peak -1.5 dBTP. Use the platform's own target if it has one.
+- Match the sound to the material: `paper` for a page, `marker` for a highlight, `key` for typing, `stamp` for a verdict, `impact` for a large reveal, `riser` for the second before it.
+- Finished file: -16 LUFS, true peak -1.5 dBTP. Use the platform's own target if it has one, for example `--lufs -14` for YouTube.
