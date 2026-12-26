@@ -1,5 +1,10 @@
 # Video Making skill repo
 
+## Video stack
+
+- Use Remotion for animation recording: build animations as Remotion compositions and render them with Remotion.
+- Follow the installed `remotion:*` skills for Remotion details. Do not repeat their content in this repo's skill.
+
 ## Git
 
 - The main branch is `master`; the remote is `origin`. Work directly on `master` unless told otherwise.
