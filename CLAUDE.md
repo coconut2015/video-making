@@ -5,6 +5,12 @@
 - Use Remotion for animation recording: build animations as Remotion compositions and render them with Remotion.
 - Follow the installed `remotion:*` skills for Remotion details. Do not repeat their content in this repo's skill.
 
+## Layout and tests
+
+- The skill is in `skills/video-making/`. Keep `SKILL.md` short, and put details in `references/`.
+- The videos are not about finance. Keep examples general.
+- After changing a script, run `python -m unittest discover tests` from the repo root.
+
 ## Git
 
 - The main branch is `master`; the remote is `origin`. Work directly on `master` unless told otherwise.
