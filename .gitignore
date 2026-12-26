@@ -1,0 +1,13 @@
+# Local settings and secrets
+.claude/settings.local.json
+.claude/worktrees/
+.env
+.env.*
+!.env.example
+
+# Dependencies and caches
+node_modules/
+__pycache__/
+
+# Rendered output
+out/
